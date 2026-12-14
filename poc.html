@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gear 5 Luffy — Pixel-Perfect Canvas Animation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Luckiest+Guy&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. BASE LAYOUT & THEME TOKENS
+       ========================================================================== */
+    :root {
+      --bg-page: #515c7d;
+      --bg-ground: #191c24;
+      --bg-ground-rim: #232836;
+      --bg-panel: rgba(19, 22, 30, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --text-main: #f4f7ff;
+      --text-muted: #9aa6c4;
+      --accent-purple: #8b35a8;
+      --accent-purple-glow: rgba(139, 53, 168, 0.55);
+      --accent-sky: #515c7d;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-viewport responsive start page hero */
+    .start-page {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.12) 0%, rgba(81, 92, 125, 0) 58%),
+        var(--bg-page);
+    }
+
+    /* ==========================================================================
+       2. TOP START-PAGE NAVIGATION BAR
+       ========================================================================== */
+    .top-nav {
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(12px, 2.2vw, 22px) clamp(14px, 3vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(19, 22, 30, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px #ffffff, 0 0 18px #dbe8ff;
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-cta {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      background: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .nav-cta.primary {
+      background: #ffffff;
+      color: #191c24;
+      border-color: #ffffff;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.42);
+    }
+
+    .nav-cta.primary:hover {
+      background: #f0f5ff;
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.68);
+    }
+
+    /* ==========================================================================
+       3. CENTER HERO OVERLAY: GIANT WHITE-GLOW CARTOON TITLE
+       ========================================================================== */
+    .hero-center-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px 18vh 14px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .cartoon-title {
+      pointer-events: auto;
+      cursor: pointer;
+      font-family: "Luckiest Guy", "Fredoka", "Comic Sans MS", cursive, sans-serif;
+      font-size: clamp(1.45rem, 4.65vw, 4.35rem);
+      line-height: 1.08;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0 0.02em;
+      /* Crisp dark cartoon outline + radiant Gear 5 white glow */
+      -webkit-text-stroke: clamp(1.5px, 0.22vw, 3px) #141824;
+      paint-order: stroke fill;
+      text-shadow:
+        0 3px 0 #141824,
+        0 0 12px rgba(255, 255, 255, 0.95),
+        0 0 26px rgba(255, 255, 255, 0.8),
+        0 0 48px rgba(214, 230, 255, 0.65),
+        0 0 76px rgba(185, 212, 255, 0.45);
+      filter: drop-shadow(0 8px 18px rgba(14, 16, 23, 0.42));
+      transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1), text-shadow 0.14s ease;
+      animation: rubberFloat 2.4s ease-in-out infinite;
+    }
+
+    .cartoon-title:hover {
+      transform: scale(1.04) rotate(-0.8deg);
+    }
+
+    .cartoon-title.impact-pulse {
+      animation-play-state: paused;
+      transform: scaleX(1.06) scaleY(0.94);
+      text-shadow:
+        0 3px 0 #141824,
+        0 0 18px #ffffff,
+        0 0 38px rgba(255, 255, 255, 0.98),
+        0 0 68px rgba(224, 238, 255, 0.85),
+        0 0 96px rgba(255, 255, 255, 0.65);
+    }
+
+    .title-segment {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .cartoon-sub {
+      margin-top: clamp(8px, 1.4vh, 14px);
+      font-family: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+      font-size: clamp(0.75rem, 1.35vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #ffffff;
+      opacity: 0.9;
+      text-shadow:
+        0 2px 6px rgba(14, 16, 23, 0.6),
+        0 0 14px rgba(255, 255, 255, 0.75);
+    }
+
+    @keyframes rubberFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(0.4deg); }
+    }
+
+    /* ==========================================================================
+       4. SEAMLESS FULL-WIDTH STAGE & PIXEL-PERFECT CANVAS
+       ========================================================================== */
+    .stage-band {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    /* Left & right infinite ground wings matching GROUND_Y = 113/128 (bottom 11.71875%) */
+    .ground-wing {
+      flex: 1;
+      height: calc(var(--stage-size, min(78vh, 92vw, 620px)) * 15 / 128);
+      background-color: var(--bg-ground);
+      border-top: 1px solid var(--bg-ground-rim);
+      min-width: 0;
+    }
+
+    .stage-frame {
+      position: relative;
+      width: var(--stage-size, min(78vh, 92vw, 620px));
+      height: var(--stage-size, min(78vh, 92vw, 620px));
+      flex-shrink: 0;
+      background-color: transparent;
+      cursor: pointer;
+    }
+
+    canvas#luffyCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Optional pixel-grid overlay (128x128 subdivisions) */
+    .pixel-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background-image:
+        linear-gradient(to right, rgba(14, 16, 23, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 16, 23, 0.22) 1px, transparent 1px);
+      background-size: calc(100% / 128) calc(100% / 128);
+    }
+
+    .pixel-grid-overlay.visible {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       5. SLEEK DOCKED BOTTOM CONTROL BAR
+       ========================================================================== */
+    .control-bar {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      max-width: calc(100vw - 20px);
+      z-index: 30;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .control-bar.hidden-bar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px);
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px;
+      background: rgba(255, 255, 255, 0.045);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn.active {
+      background: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.active-purple {
+      background: var(--accent-purple);
+      color: #ffffff;
+      box-shadow: 0 0 12px var(--accent-purple-glow);
+    }
+
+    .frame-readout {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 0 6px;
+      min-width: 52px;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 640px) {
+      .hero-center-overlay {
+        padding-bottom: 28vh;
+      }
+      .cartoon-title {
+        font-size: clamp(1.35rem, 6.4vw, 2.3rem);
+      }
+      .brand-badge span.hide-xs {
+        display: none;
+      }
+      .control-bar {
+        border-radius: 16px;
+        padding: 6px 8px;
+      }
+      .ctrl-btn {
+        font-size: 10px;
+        padding: 5px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="start-page">
+    <!-- Minimal Responsive Start-Page Header -->
+    <header class="top-nav">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>GEAR 5 <span class="hide-xs">// SUN GOD NIKA</span></span>
+      </div>
+      <div class="nav-actions">
+        <button id="btnToggleControls" class="nav-cta" type="button" title="Show or Hide Studio Controls">Controls</button>
+        <button id="btnStartDrums" class="nav-cta primary" type="button" title="Unleash Drums of Liberation">Start Drums</button>
+      </div>
+    </header>
+
+    <!-- Big Centered White-Glow Cartoon Headline -->
+    <section class="hero-center-overlay" aria-label="Gear 5 Attack Title">
+      <h1 id="heroCartoonTitle" class="cartoon-title" title="Click to bounce!">
+        <span class="title-segment">GomMuUuuuuUu-</span><span class="title-segment">GomMuUuuuuUu-</span><span class="title-segment">Okaeshi</span>
+      </h1>
+      <p class="cartoon-sub">Drums of Liberation </p>
+    </section>
+
+    <!-- Full-Bleed Seamless Ground + 128x128 Pixel-Art Stage -->
+    <main class="stage-band">
+      <div class="ground-wing" aria-hidden="true"></div>
+      <div id="stageFrame" class="stage-frame" aria-label="Gear 5 Luffy Laughing Pixel Art Animation">
+        <canvas id="luffyCanvas" width="128" height="128"></canvas>
+        <div id="gridOverlay" class="pixel-grid-overlay" aria-hidden="true"></div>
+      </div>
+      <div class="ground-wing" aria-hidden="true"></div>
+    </main>
+
+    <!-- Minimal Sleek Control Bar -->
+    <nav id="controlBar" class="control-bar" aria-label="Animation Controls">
+      <div class="ctrl-group">
+        <button id="btnPlayPause" class="ctrl-btn active" type="button" title="Play / Pause (Space)">Pause</button>
+        <button id="btnPrev" class="ctrl-btn" type="button" title="Previous Frame (Left Arrow)">&#9664;</button>
+        <span id="frameCounter" class="frame-readout">F01/24</span>
+        <button id="btnNext" class="ctrl-btn" type="button" title="Next Frame (Right Arrow)">&#9654;</button>
+      </div>
+      <div class="ctrl-group">
+        <button class="ctrl-btn speed-btn" type="button" data-speed="0.5">0.5x</button>
+        <button class="ctrl-btn speed-btn active" type="button" data-speed="1">1x</button>
+        <button class="ctrl-btn speed-btn" type="button" data-speed="1.5">1.5x</button>
+        <button class="ctrl-btn speed-btn" type="button" data-speed="2">2x</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btnRubber" class="ctrl-btn active" type="button" title="Toggle Rubber Elasticity">Rubber: Normal</button>
+        <button id="btnDrums" class="ctrl-btn" type="button" title="Toggle Drums of Liberation Audio">Drums: Off</button>
+        <button id="btnGrid" class="ctrl-btn" type="button" title="Toggle 128x128 Pixel Grid">Grid</button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // --------------------------------------------------------------------------
+      // 1. CANVAS & PALETTE CONSTANTS
+      // --------------------------------------------------------------------------
+      const W = 128;
+      const H = 128;
+      const GROUND_Y = 113;
+      const TOTAL_FRAMES = 24;
+      const BASE_FPS = 25;
+
+      const SKY_COLOR = "#515c7d";
+      const GROUND_COLOR = "#191c24";
+      const GROUND_EDGE_COLOR = "#232836";
+
+      const PAL = {
+        OUTLINE:    1,
+        WHITE:      2,
+        WHITE_MID:  3,
+        WHITE_SHD:  4,
+        CLOTH_MID:  5,
+        CLOTH_SHD:  6,
+        SHORTS_SHD: 7,
+        SKIN_HI:    8,
+        SKIN_MID:   9,
+        SKIN_SHD:   10,
+        SASH_HI:    11,
+        SASH_MID:   12,
+        SASH_DK:    13,
+        SCAR:       14,
+        MOUTH_BG:   15,
+        TONGUE_HI:  16,
+        TONGUE_DK:  17
+      };
+
+      const RGBA = [
+        [0, 0, 0, 0],         // 0: transparent
+        [14, 16, 23, 255],    // 1: OUTLINE
+        [255, 255, 255, 255], // 2: WHITE
+        [232, 238, 252, 255], // 3: WHITE_MID
+        [188, 200, 228, 255], // 4: WHITE_SHD
+        [218, 224, 238, 255], // 5: CLOTH_MID
+        [164, 174, 198, 255], // 6: CLOTH_SHD
+        [136, 146, 172, 255], // 7: SHORTS_SHD
+        [246, 194, 134, 255], // 8: SKIN_HI
+        [224, 158, 96, 255],  // 9: SKIN_MID
+        [176, 112, 62, 255],  // 10: SKIN_SHD
+        [184, 92, 214, 255],  // 11: SASH_HI
+        [139, 53, 168, 255],  // 12: SASH_MID
+        [92, 28, 116, 255],   // 13: SASH_DK
+        [178, 72, 92, 255],   // 14: SCAR
+        [26, 16, 28, 255],    // 15: MOUTH_BG
+        [236, 114, 142, 255], // 16: TONGUE_HI
+        [176, 62, 92, 255]    // 17: TONGUE_DK
+      ];
+
+      // --------------------------------------------------------------------------
+      // 2. INTEGER PIXEL-ART RASTERIZER BUFFER
+      // --------------------------------------------------------------------------
+      class PixelBuffer {
+        constructor(w, h) {
+          this.w = w;
+          this.h = h;
+          this.pixels = new Uint8Array(w * h);
+          this.outlineMask = new Uint8Array(w * h);
+        }
+
+        clear() {
+          this.pixels.fill(0);
+          this.outlineMask.fill(0);
+        }
+
+        px(x, y, col, outline = 1) {
+          const ix = Math.round(x);
+          const iy = Math.round(y);
+          if (ix < 0 || ix >= this.w || iy < 0 || iy >= this.h) return;
+          const idx = iy * this.w + ix;
+          this.pixels[idx] = col;
+          if (outline) this.outlineMask[idx] = 1;
+        }
+
+        rect(x, y, w, h, col, outline = 1) {
+          const x0 = Math.round(x);
+          const y0 = Math.round(y);
+          for (let dy = 0; dy < h; dy++) {
+            for (let dx = 0; dx < w; dx++) {
+              this.px(x0 + dx, y0 + dy, col, outline);
+            }
+          }
+        }
+
+        circle(cx, cy, r, col, outline = 1) {
+          const r2 = r * r;
+          const minX = Math.floor(cx - r);
+          const maxX = Math.ceil(cx + r);
+          const minY = Math.floor(cy - r);
+          const maxY = Math.ceil(cy + r);
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              const dx = x - cx;
+              const dy = y - cy;
+              if (dx * dx + dy * dy <= r2) {
+                this.px(x, y, col, outline);
+              }
+            }
+          }
+        }
+
+        ellipse(cx, cy, rx, ry, col, outline = 1) {
+          if (rx <= 0 || ry <= 0) return;
+          const minX = Math.floor(cx - rx);
+          const maxX = Math.ceil(cx + rx);
+          const minY = Math.floor(cy - ry);
+          const maxY = Math.ceil(cy + ry);
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              const nx = (x - cx) / rx;
+              const ny = (y - cy) / ry;
+              if (nx * nx + ny * ny <= 1.0) {
+                this.px(x, y, col, outline);
+              }
+            }
+          }
+        }
+
+        capsule(x0, y0, x1, y1, r, col, outline = 1) {
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const len = Math.hypot(dx, dy);
+          const steps = Math.max(1, Math.ceil(len * 2));
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            this.circle(x0 + dx * t, y0 + dy * t, r, col, outline);
+          }
+        }
+
+        shadedCapsule(x0, y0, x1, y1, r, colHi, colMid, colShd, outline = 1) {
+          this.capsule(x0, y0 + 0.6, x1, y1 + 0.6, r, colShd, outline);
+          this.capsule(x0, y0, x1, y1, Math.max(0.6, r - 0.35), colMid, outline);
+          this.capsule(x0 - 0.4, y0 - 0.5, x1 - 0.4, y1 - 0.5, Math.max(0.4, r - 0.9), colHi, outline);
+        }
+
+        applyOutline() {
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          for (let y = 1; y < this.h - 1; y++) {
+            for (let x = 1; x < this.w - 1; x++) {
+              const idx = y * this.w + x;
+              if (this.pixels[idx] !== 0) continue;
+              for (let d = 0; d < 4; d++) {
+                const nIdx = (y + dirs[d][1]) * this.w + (x + dirs[d][0]);
+                if (this.outlineMask[nIdx] === 1) {
+                  this.pixels[idx] = PAL.OUTLINE;
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 3. PHYSICS MODEL: FULL BOUNCE ARC & RUBBERY GROUND MEMBRANE
+      // --------------------------------------------------------------------------
+      let superRubber = false;
+
+      /**
+       * Computes Luffy's vertical position, velocity, squash/stretch, and
+       * the elastic ground deformation for a given normalized cycle phase u in [0, 1).
+       */
+      function getBounceState(u) {
+        const contactEnd = 0.25; // Frames 0..5: impact & rubber depression
+        const maxDip = superRubber ? 10.5 : 8.2;
+        const maxJump = superRubber ? 36 : 29; // Apex cy ≈ 68..74 in sky
+
+        let contactY = GROUND_Y;
+        let centerDip = 0; // Positive = downward depression, negative = upward snap
+        let airHeight = 0; // Height above resting ground
+        let vy = 0;        // Vertical velocity (+ downward, - upward) for scarf lag
+        let scaleX = 1;
+        let scaleY = 1;
+        let isContact = false;
+
+        if (u < contactEnd) {
+          // --- PHASE 1: IMPACT & RUBBER SQUASH ---
+          isContact = true;
+          const p = u / contactEnd; // 0 -> 1
+          const sinP = Math.sin(p * Math.PI);
+          centerDip = sinP * maxDip;
+          contactY = GROUND_Y + centerDip;
+          airHeight = -centerDip;
+          // Velocity reverses from downward to upward through the trampoline bottom
+          vy = Math.cos(p * Math.PI) * 1.4;
+          // Squash vertically & widen horizontally at bottom of depression
+          scaleY = 1 - 0.16 * sinP;
+          scaleX = 1 + 0.14 * sinP;
+        } else {
+          // --- PHASE 2..4: LAUNCH, APEX HANG-TIME, GRAVITY FALL ---
+          const t = (u - contactEnd) / (1 - contactEnd); // 0 -> 1
+          // Parabolic trajectory: 4 * t * (1 - t) peaks at 1.0 when t = 0.5
+          airHeight = 4 * t * (1 - t) * maxJump;
+          contactY = GROUND_Y - airHeight;
+          // Derivative of -4*t*(1-t): negative on ascent (t<0.5), positive on fall (t>0.5)
+          vy = (2 * t - 1) * 2.2;
+
+          // Damped elastic snap-back of the rubber ground after launch
+          // Snaps upward (-3.5px to -4.5px), then ripples and settles
+          centerDip = -Math.sin(t * Math.PI * 3.5) * Math.exp(-t * 3.6) * (maxDip * 0.54);
+
+          // Launch stretch (t near 0) and landing anticipation stretch (t near 1)
+          const launchStretch = Math.exp(-t * 10);
+          const fallStretch = Math.exp(-(1 - t) * 10);
+          const stretch = Math.max(launchStretch, fallStretch) * 0.11;
+          scaleY = 1 + stretch;
+          scaleX = 1 - stretch * 0.7;
+        }
+
+        // Torso center cy: when touching resting ground (113), lowest body/shorts sit at cy + 16
+        const cy = Math.round(contactY - 16 * scaleY);
+
+        return {
+          u,
+          cy,
+          contactY,
+          centerDip,
+          airHeight,
+          vy,
+          scaleX,
+          scaleY,
+          isContact
+        };
+      }
+
+      /**
+       * Evaluates the 1D pixel-quantized rubber ground Y coordinate at column x (0..127).
+       * Features a parabolic/Gaussian central depression with subtle upward shoulder bulges.
+       */
+      function getRubberGroundY(x, centerDip) {
+        const dx = (x - 63) / 25;
+        // Central trampoline curve + subtle opposing shoulder bulges on left & right
+        const central = Math.exp(-dx * dx * 1.55);
+        const shoulders = -0.2 * Math.exp(-Math.pow(Math.abs(dx) - 1.38, 2) * 3.2);
+        const displacement = centerDip * (central + shoulders);
+        return Math.min(H - 2, Math.max(GROUND_Y - 6, Math.round(GROUND_Y + displacement)));
+      }
+
+      // --------------------------------------------------------------------------
+      // 4. GEAR 5 LUFFY 24-FRAME PIXEL-ART GENERATOR
+      // --------------------------------------------------------------------------
+      const cloudBackBuf = new PixelBuffer(W, H);
+      const charBuf = new PixelBuffer(W, H);
+      const cloudFrontBuf = new PixelBuffer(W, H);
+
+      /**
+       * Helper to apply squash & stretch around Luffy's torso pivot (cx, cy).
+       */
+      function makeTransform(cx, cy, sx, sy) {
+        return {
+          x: (dx) => cx + dx * sx,
+          y: (dy) => cy + dy * sy
+        };
+      }
+
+      /**
+       * Renders a single frame (0..23) of Gear 5 Luffy into the pixel buffers
+       * and returns bounce & aura metadata for the background/ground pass.
+       */
+      function buildFrame(frameIdx) {
+        cloudBackBuf.clear();
+        charBuf.clear();
+        cloudFrontBuf.clear();
+
+        const u = frameIdx / TOTAL_FRAMES;
+        const phase = u * Math.PI * 2;
+        const laughPhase = phase * 3; // Rapid joyful laughing vibration
+        const st = getBounceState(u);
+
+        // Anchor center of Luffy's torso
+        const swayX = Math.round(Math.sin(phase) * 1.1);
+        const cx = 63 + swayX;
+        const cy = st.cy;
+        const T = makeTransform(cx, cy, st.scaleX, st.scaleY);
+
+        // Secondary motion: laughing head rock, vibrating jaw, scarf velocity lag
+        const headBobY = Math.round(Math.sin(laughPhase) * 1.1);
+        const headTiltX = Math.round(Math.cos(phase * 2) * 1.0);
+        const jawOpen = (frameIdx % 2 === 0) ? 1 : 0;
+        const scarfLagY = -st.vy * 2.6; // Trails downward on ascent (vy<0), floats upward on descent (vy>0)
+
+        // Leg kicks: wide V-split pedaling in the air, tucked/splayed on rubber impact
+        let leftKickX, leftKickY, rightKickX, rightKickY;
+        if (st.isContact) {
+          const squashT = Math.sin((u / 0.25) * Math.PI);
+          leftKickX = -Math.round(squashT * 2.5);
+          leftKickY = -Math.round(squashT * 3.5);
+          rightKickX = Math.round(squashT * 2.5);
+          rightKickY = -Math.round(squashT * 2.5);
+        } else {
+          leftKickX = Math.round(Math.sin(phase * 2) * 2.4);
+          leftKickY = Math.round(Math.cos(phase * 2) * 2.4);
+          rightKickX = Math.round(-Math.sin(phase * 2) * 2.4);
+          rightKickY = Math.round(-Math.cos(phase * 2) * 2.6);
+        }
+
+        // ------------------------------------------------------------------------
+        // A. HAGOROMO CLOUD SCARF (BACK LOOPS & TRAILING WISPS — NO BLACK OUTLINE)
+        // ------------------------------------------------------------------------
+        drawHagoromoBack(cloudBackBuf, T, phase, scarfLagY);
+
+        // ------------------------------------------------------------------------
+        // B. HANGING PURPLE SASH TAIL (BEHIND SHORTS, SWINGING WITH VELOCITY LAG)
+        // ------------------------------------------------------------------------
+        const tailSwing = Math.round(Math.sin(phase * 2 - 0.8) * 2.4);
+        const tailLag = Math.round(scarfLagY * 0.45);
+        charBuf.shadedCapsule(
+          T.x(9), T.y(10),
+          T.x(11 + tailSwing), T.y(17 + Math.max(-2, tailLag)),
+          2.0, PAL.SASH_HI, PAL.SASH_MID, PAL.SASH_DK, 1
+        );
+        charBuf.capsule(
+          T.x(11 + tailSwing), T.y(17 + Math.max(-2, tailLag)),
+          T.x(10 + Math.round(tailSwing * 1.3)), T.y(20 + Math.max(-3, tailLag)),
+          1.0, PAL.SASH_DK, 1
+        );
+
+        // ------------------------------------------------------------------------
+        // C. LEGS KICKED WIDE APART & SANDALS
+        // ------------------------------------------------------------------------
+        const lHipX = T.x(-6), lHipY = T.y(10);
+        const lAnkleX = T.x(-17 + leftKickX), lAnkleY = T.y(17 + leftKickY);
+        charBuf.shadedCapsule(lHipX, lHipY, lAnkleX, lAnkleY, 2.4, PAL.SKIN_HI, PAL.SKIN_MID, PAL.SKIN_SHD, 1);
+        drawLeftSandal(charBuf, lAnkleX, lAnkleY, leftKickY);
+
+        const rHipX = T.x(11), rHipY = T.y(9);
+        const rAnkleX = T.x(23 + rightKickX), rAnkleY = T.y(12 + rightKickY);
+        charBuf.shadedCapsule(rHipX, rHipY, rAnkleX, rAnkleY, 2.4, PAL.SKIN_HI, PAL.SKIN_MID, PAL.SKIN_SHD, 1);
+        drawRightSandal(charBuf, rAnkleX, rAnkleY, rightKickY);
+
+        // ------------------------------------------------------------------------
+        // D. PUFFY WHITE GEAR 5 SHORTS
+        // ------------------------------------------------------------------------
+        charBuf.ellipse(T.x(2), T.y(8), 9.2 * st.scaleX, 4.3 * st.scaleY, PAL.CLOTH_MID, 1);
+        charBuf.ellipse(T.x(1), T.y(7), 8.2 * st.scaleX, 3.3 * st.scaleY, PAL.WHITE, 1);
+        charBuf.shadedCapsule(T.x(-3), T.y(8), T.x(-8), T.y(11), 3.4, PAL.WHITE, PAL.CLOTH_MID, PAL.SHORTS_SHD, 1);
+        charBuf.shadedCapsule(T.x(6), T.y(8), T.x(11), T.y(10), 3.4, PAL.WHITE, PAL.CLOTH_MID, PAL.SHORTS_SHD, 1);
+        charBuf.px(T.x(2), T.y(11), PAL.OUTLINE, 1);
+        charBuf.px(T.x(3), T.y(11), PAL.OUTLINE, 1);
+
+        // ------------------------------------------------------------------------
+        // E. VIVID PURPLE WAIST SASH
+        // ------------------------------------------------------------------------
+        charBuf.shadedCapsule(T.x(-5), T.y(5), T.x(8), T.y(6), 2.3, PAL.SASH_HI, PAL.SASH_MID, PAL.SASH_DK, 1);
+        charBuf.px(T.x(-2), T.y(5), PAL.SASH_HI, 1);
+        charBuf.px(T.x(-1), T.y(5), PAL.SASH_HI, 1);
+        charBuf.px(T.x(4), T.y(6), PAL.SASH_DK, 1);
+
+        // ------------------------------------------------------------------------
+        // F. BARE TORSO, X-SCAR & OPEN WHITE VEST
+        // ------------------------------------------------------------------------
+        charBuf.ellipse(T.x(1), T.y(-1), 6.0 * st.scaleX, 6.0 * st.scaleY, PAL.SKIN_MID, 1);
+        charBuf.ellipse(T.x(0), T.y(-2), 4.6 * st.scaleX, 4.6 * st.scaleY, PAL.SKIN_HI, 1);
+        charBuf.capsule(T.x(5), T.y(-4), T.x(5), T.y(2), 1.2, PAL.SKIN_SHD, 1);
+
+        // Iconic X-scar on chest
+        const sx = Math.round(T.x(1));
+        const sy = Math.round(T.y(-3));
+        charBuf.px(sx - 2, sy - 2, PAL.SCAR, 1);
+        charBuf.px(sx - 1, sy - 1, PAL.SCAR, 1);
+        charBuf.px(sx,     sy,     PAL.SCAR, 1);
+        charBuf.px(sx + 1, sy + 1, PAL.SCAR, 1);
+        charBuf.px(sx + 2, sy - 2, PAL.SCAR, 1);
+        charBuf.px(sx + 1, sy - 1, PAL.SCAR, 1);
+        charBuf.px(sx - 1, sy + 1, PAL.SCAR, 1);
+        charBuf.px(sx - 2, sy + 2, PAL.SCAR, 1);
+
+        // Open white coat lapels
+        charBuf.shadedCapsule(T.x(-6), T.y(-7), T.x(-5), T.y(4), 2.3, PAL.WHITE, PAL.CLOTH_MID, PAL.CLOTH_SHD, 1);
+        charBuf.shadedCapsule(T.x(7), T.y(-6), T.x(8), T.y(3), 1.9, PAL.WHITE, PAL.CLOTH_MID, PAL.CLOTH_SHD, 1);
+
+        // ------------------------------------------------------------------------
+        // G. LEFT ARM (VIEWER'S RIGHT) CLUTCHING BELLY IN LAUGHTER
+        // ------------------------------------------------------------------------
+        const bellyBob = Math.round(Math.sin(laughPhase + 1.0) * 0.8);
+        charBuf.shadedCapsule(T.x(7), T.y(-5), T.x(12), T.y(1 + bellyBob), 2.4, PAL.WHITE, PAL.CLOTH_MID, PAL.CLOTH_SHD, 1);
+        charBuf.shadedCapsule(T.x(11), T.y(1 + bellyBob), T.x(2), T.y(1 + bellyBob), 1.9, PAL.SKIN_HI, PAL.SKIN_MID, PAL.SKIN_SHD, 1);
+        charBuf.px(T.x(3), T.y(2 + bellyBob), PAL.OUTLINE, 1);
+        charBuf.px(T.x(5), T.y(2 + bellyBob), PAL.OUTLINE, 1);
+
+        // ------------------------------------------------------------------------
+        // H. HEAD, SPIKY WHITE FLAME HAIR & WIDE-OPEN LAUGHING MOUTH
+        // ------------------------------------------------------------------------
+        const hx = Math.round(T.x(-1 + headTiltX));
+        const hy = Math.round(T.y(-13) + headBobY);
+
+        // 1. Spiky white flame-like hair (outline = 0 so it stays luminous)
+        drawFlameHair(charBuf, hx, hy, phase, frameIdx);
+
+        // 2. Head / jaw base
+        charBuf.ellipse(hx + 1, hy + 1, 5.1, 5.4, PAL.SKIN_MID, 1);
+        charBuf.ellipse(hx, hy, 4.1, 4.4, PAL.SKIN_HI, 1);
+
+        // 3. Wide-open laughing mouth
+        const mx = hx + 2;
+        const my = hy + 1;
+        charBuf.ellipse(mx, my + jawOpen * 0.4, 3.5, 3.1 + jawOpen * 0.5, PAL.MOUTH_BG, 1);
+        charBuf.rect(mx - 2, my - 2, 5, 1, PAL.WHITE, 1);
+        charBuf.rect(mx - 1, my + 1 + jawOpen, 3, 2, PAL.TONGUE_DK, 1);
+        charBuf.px(mx, my + 1 + jawOpen, PAL.TONGUE_HI, 1);
+        charBuf.px(mx + 1, my + 1 + jawOpen, PAL.TONGUE_HI, 1);
+        charBuf.rect(mx - 2, my + 3 + jawOpen, 4, 1, PAL.WHITE, 1);
+
+        // ------------------------------------------------------------------------
+        // I. RIGHT ARM (VIEWER'S LEFT) RAISED OVER FOREHEAD/EYES
+        // ------------------------------------------------------------------------
+        const elbowX = T.x(-12);
+        const elbowY = T.y(-7) + Math.round(headBobY * 0.5);
+        const handX = hx - 1;
+        const handY = hy - 3;
+
+        charBuf.shadedCapsule(T.x(-7), T.y(-6), elbowX, elbowY, 2.7, PAL.WHITE, PAL.CLOTH_MID, PAL.CLOTH_SHD, 1);
+        charBuf.shadedCapsule(elbowX, elbowY, handX, handY, 2.0, PAL.SKIN_HI, PAL.SKIN_MID, PAL.SKIN_SHD, 1);
+        charBuf.circle(handX + 2, handY, 1.9, PAL.SKIN_HI, 1);
+        charBuf.px(handX + 3, handY + 1, PAL.SKIN_SHD, 1);
+
+        // ------------------------------------------------------------------------
+        // J. FRONT HAGOROMO CLOUD WISP OVERLAP
+        // ------------------------------------------------------------------------
+        drawHagoromoFront(cloudFrontBuf, T, phase, scarfLagY);
+
+        // ------------------------------------------------------------------------
+        // K. APPLY CRISP 1PX PIXEL-ART OUTLINE TO CHARACTER SILHOUETTE
+        // ------------------------------------------------------------------------
+        charBuf.applyOutline();
+
+        return {
+          auraX: hx,
+          auraY: hy - 2,
+          auraPulse: 0.92 + Math.sin(laughPhase) * 0.1,
+          centerDip: st.centerDip,
+          airHeight: st.airHeight,
+          cx
+        };
+      }
+
+      // Draw spiky white Gear 5 flame-like hair (outline = 0 for luminous glow)
+      function drawFlameHair(buf, hx, hy, phase, frameIdx) {
+        const flicker1 = Math.sin(phase * 3) * 1.1;
+        const flicker2 = Math.cos(phase * 3 + 1.2) * 1.1;
+
+        // Luminous white hair crown
+        buf.ellipse(hx, hy - 3, 6.2, 5.2, PAL.WHITE_MID, 0);
+        buf.ellipse(hx, hy - 4, 5.5, 4.4, PAL.WHITE, 0);
+
+        // Left spiky flame locks
+        buf.capsule(hx - 4, hy - 2, hx - 8, hy - 6 + flicker1 * 0.5, 1.5, PAL.WHITE, 0);
+        buf.capsule(hx - 5, hy + 1, hx - 8, hy - 1 - flicker2 * 0.4, 1.2, PAL.WHITE_MID, 0);
+
+        // Top crown flame spikes
+        buf.capsule(hx - 3, hy - 6, hx - 5, hy - 11 + flicker2, 1.5, PAL.WHITE, 0);
+        buf.capsule(hx, hy - 7, hx - 1, hy - 14 - flicker1, 1.7, PAL.WHITE, 0);
+        buf.capsule(hx + 2, hy - 6, hx + 4, hy - 12 + flicker1, 1.5, PAL.WHITE, 0);
+        buf.capsule(hx + 4, hy - 4, hx + 7, hy - 8 - flicker2, 1.4, PAL.WHITE, 0);
+
+        // Right side flame locks
+        buf.capsule(hx + 4, hy - 2, hx + 7, hy - 3 + flicker1 * 0.5, 1.3, PAL.WHITE_MID, 0);
+
+        // Subtle ice-blue hair shadow accents & floating flame spark
+        buf.px(hx - 4, hy - 5, PAL.WHITE_SHD, 0);
+        buf.px(hx + 3, hy - 6, PAL.WHITE_SHD, 0);
+        if (frameIdx % 3 === 0) {
+          buf.px(hx + 1, hy - 16, PAL.WHITE, 0);
+        }
+      }
+
+      // Draw billowing Hagoromo cloud loops & trailing wisps with velocity lag
+      function drawHagoromoBack(buf, T, phase, lagY) {
+        const w1 = Math.sin(phase * 2) * 1.6;
+        const w2 = Math.cos(phase * 2) * 1.4;
+        const trail = Math.max(-5, Math.min(6, lagY));
+
+        // Left upper cloud loop arching around raised right arm
+        drawCloudArc(buf, [
+          [T.x(-8),  T.y(-14)],
+          [T.x(-16), T.y(-11) + w1 * 0.5 + trail * 0.3],
+          [T.x(-20), T.y(-6)  + w2 * 0.6 + trail * 0.5],
+          [T.x(-17), T.y(-1)  + w1 * 0.4 + trail * 0.4],
+          [T.x(-10), T.y(2)]
+        ], 2.4);
+
+        // Right upper cloud loop arching around left shoulder
+        drawCloudArc(buf, [
+          [T.x(6),  T.y(-14)],
+          [T.x(14), T.y(-11) - w1 * 0.5 + trail * 0.3],
+          [T.x(17), T.y(-6)  - w2 * 0.6 + trail * 0.5],
+          [T.x(14), T.y(-1)  - w1 * 0.4 + trail * 0.4],
+          [T.x(9),  T.y(2)]
+        ], 2.3);
+
+        // Lower-left trailing wispy cloud ribbon (whips down on launch, floats up on fall)
+        drawCloudArc(buf, [
+          [T.x(-7),  T.y(4)],
+          [T.x(-14), T.y(6)  + Math.sin(phase * 2) * 1.4 + trail * 0.5],
+          [T.x(-20), T.y(9)  + Math.sin(phase * 2 - 1.0) * 1.8 + trail * 0.9],
+          [T.x(-25), T.y(11) + Math.sin(phase * 2 - 2.0) * 2.0 + trail * 1.3]
+        ], 1.7, true);
+
+        // Lower-right trailing wispy cloud ribbon
+        drawCloudArc(buf, [
+          [T.x(10), T.y(3)],
+          [T.x(16), T.y(3) + Math.sin(phase * 2 + 0.5) * 1.4 + trail * 0.5],
+          [T.x(22), T.y(5) + Math.sin(phase * 2 - 0.6) * 1.8 + trail * 0.9],
+          [T.x(26), T.y(7) + Math.sin(phase * 2 - 1.6) * 2.0 + trail * 1.3]
+        ], 1.7, true);
+      }
+
+      // Small front cloud puff overlapping near waist/vest
+      function drawHagoromoFront(buf, T, phase, lagY) {
+        const w = Math.sin(phase * 2) * 0.7 + lagY * 0.2;
+        buf.circle(T.x(-10), T.y(2) + w, 1.7, PAL.WHITE_MID, 0);
+        buf.circle(T.x(-10.5), T.y(1.5) + w, 1.1, PAL.WHITE, 0);
+      }
+
+      // Helper to render a shaded billowing cloud ribbon along control points
+      function drawCloudArc(buf, pts, baseR, taper = false) {
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x0, y0] = pts[i];
+          const [x1, y1] = pts[i + 1];
+          const frac = i / (pts.length - 1);
+          const r = taper ? Math.max(0.8, baseR * (1 - frac * 0.55)) : baseR;
+          buf.capsule(x0, y0 + 0.8, x1, y1 + 0.8, r, PAL.WHITE_SHD, 0);
+          buf.capsule(x0, y0, x1, y1, Math.max(0.6, r - 0.3), PAL.WHITE_MID, 0);
+          buf.capsule(x0 - 0.5, y0 - 0.6, x1 - 0.5, y1 - 0.6, Math.max(0.5, r - 0.8), PAL.WHITE, 0);
+        }
+      }
+
+      // Left sandal (viewer's left, angled down-left with white/gray sole & tan toes)
+      function drawLeftSandal(buf, ax, ay, kickY) {
+        const tilt = kickY * 0.25;
+        // Tan foot & toes
+        buf.shadedCapsule(ax, ay, ax - 3, ay - 2 + tilt, 2.0, PAL.SKIN_HI, PAL.SKIN_MID, PAL.SKIN_SHD, 1);
+        // Sandal strap
+        buf.px(ax - 1, ay - 1, PAL.SKIN_SHD, 1);
+        buf.px(ax - 2, ay, PAL.SKIN_SHD, 1);
+        // White/gray sandal sole underneath
+        buf.shadedCapsule(ax - 4, ay - 1 + tilt, ax - 1, ay + 4 + tilt, 1.5, PAL.WHITE, PAL.CLOTH_MID, PAL.CLOTH_SHD, 1);
+      }
+
+      // Right sandal (viewer's right, angled up-right with white/gray sole & tan toes)
+      function drawRightSandal(buf, ax, ay, kickY) {
+        const tilt = kickY * 0.25;
+        // Tan foot & toes pointing up
+        buf.shadedCapsule(ax, ay, ax + 2, ay - 4 + tilt, 2.0, PAL.SKIN_HI, PAL.SKIN_MID, PAL.SKIN_SHD, 1);
+        // Sandal strap
+        buf.px(ax + 1, ay - 1, PAL.SKIN_SHD, 1);
+        buf.px(ax + 2, ay - 2, PAL.SKIN_SHD, 1);
+        // White/gray sandal sole on outer right edge
+        buf.shadedCapsule(ax + 3, ay - 4 + tilt, ax + 2, ay + 2 + tilt, 1.4, PAL.WHITE, PAL.CLOTH_MID, PAL.CLOTH_SHD, 1);
+      }
+
+      // --------------------------------------------------------------------------
+      // 5. PRE-BAKE ALL 24 FRAMES FOR ZERO-JANK PLAYBACK
+      // --------------------------------------------------------------------------
+      let prebakedFrames = [];
+
+      function bakeAllFrames() {
+        prebakedFrames = [];
+        for (let f = 0; f < TOTAL_FRAMES; f++) {
+          const meta = buildFrame(f);
+          const img = new ImageData(W, H);
+          const data = img.data;
+          for (let i = 0; i < W * H; i++) {
+            const col =
+              cloudFrontBuf.pixels[i] ||
+              charBuf.pixels[i] ||
+              cloudBackBuf.pixels[i];
+            if (col !== 0) {
+              const [r, g, b, a] = RGBA[col];
+              const p = i * 4;
+              data[p] = r;
+              data[p + 1] = g;
+              data[p + 2] = b;
+              data[p + 3] = a;
+            }
+          }
+          const off = document.createElement("canvas");
+          off.width = W;
+          off.height = H;
+          off.getContext("2d").putImageData(img, 0, 0);
+          prebakedFrames.push({ canvas: off, meta });
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 6. MAIN CANVAS RENDERER (SKY, AURA, RUBBER GROUND, SHADOW, LUFFY)
+      // --------------------------------------------------------------------------
+      const canvas = document.getElementById("luffyCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      function renderFrame(frameIdx) {
+        const { canvas: spriteCanvas, meta } = prebakedFrames[frameIdx];
+
+        // 1. Solid slate-blue sky (#515c7d)
+        ctx.fillStyle = SKY_COLOR;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Soft pulsing radial white aura behind Luffy's spiky hair
+        const auraRadius = 24 * meta.auraPulse;
+        const grad = ctx.createRadialGradient(
+          meta.auraX, meta.auraY, 2,
+          meta.auraX, meta.auraY, auraRadius
+        );
+        grad.addColorStop(0, "rgba(255, 255, 255, 0.42)");
+        grad.addColorStop(0.45, "rgba(255, 255, 255, 0.16)");
+        grad.addColorStop(1, "rgba(81, 92, 125, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 3. Pixel-quantized rubbery ground deformation (#191c24)
+        for (let x = 0; x < W; x++) {
+          const gy = getRubberGroundY(x, meta.centerDip);
+          // Subtle 1px top highlight rim when stretched so the rubber curve reads crisply
+          ctx.fillStyle = GROUND_EDGE_COLOR;
+          ctx.fillRect(x, gy, 1, 1);
+          ctx.fillStyle = GROUND_COLOR;
+          ctx.fillRect(x, gy + 1, 1, H - gy - 1);
+        }
+
+        // 4. Dynamic contact shadow on the rubber ground surface
+        const heightNorm = Math.max(0, Math.min(1, meta.airHeight / 34));
+        const shadowHalfW = Math.round(18 * (1 - heightNorm * 0.55));
+        const shadowAlpha = 0.55 * (1 - heightNorm * 0.65);
+        ctx.fillStyle = `rgba(8, 10, 15, ${shadowAlpha.toFixed(2)})`;
+        for (let dx = -shadowHalfW; dx <= shadowHalfW; dx++) {
+          const sx = meta.cx + dx;
+          if (sx < 0 || sx >= W) continue;
+          const gy = getRubberGroundY(sx, meta.centerDip);
+          const edgeFade = Math.abs(dx) > shadowHalfW - 3 ? 1 : 2;
+          ctx.fillRect(sx, gy + 1, 1, edgeFade);
+        }
+
+        // 5. Crisp 1:1 integer pixel-art Gear 5 Luffy sprite
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(spriteCanvas, 0, 0);
+      }
+
+      // --------------------------------------------------------------------------
+      // 6. WEB AUDIO API — "DRUMS OF LIBERATION" HEARTBEAT PERCUSSION
+      // --------------------------------------------------------------------------
+      let audioCtx = null;
+      let drumsEnabled = false;
+
+      function triggerDrumHit(type) {
+        if (!drumsEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          if (type === "DOOM") {
+            // Deep taiko/heartbeat boom
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(118, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+            gain.gain.setValueAtTime(0.42, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          } else if (type === "DUT") {
+            // Mid tribal tom
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(175, now);
+            osc.frequency.exponentialRampToValueAtTime(78, now + 0.11);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          } else {
+            // Snappy "DA" accent
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          }
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } catch (err) {
+          // Silently ignore audio errors if blocked by browser policy
+        }
+      }
+
+      let titlePulseTimer = null;
+
+      // Triggers the rubbery squash & white-glow surge on the center cartoon headline
+      function pulseCartoonTitle() {
+        const el = document.getElementById("heroCartoonTitle");
+        if (!el) return;
+        el.classList.remove("impact-pulse");
+        void el.offsetWidth;
+        el.classList.add("impact-pulse");
+        if (titlePulseTimer) clearTimeout(titlePulseTimer);
+        titlePulseTimer = setTimeout(() => {
+          el.classList.remove("impact-pulse");
+        }, 180);
+      }
+
+      // Map the 24 frames to the iconic "DOOM - DUT - DA - DA!" rhythm synced to impact
+      function playFrameDrum(frameIdx) {
+        if (frameIdx === 1) {
+          triggerDrumHit("DOOM");      // Ground impact boom!
+          pulseCartoonTitle();
+        } else if (frameIdx === 7) {
+          triggerDrumHit("DUT");       // Launch snap
+        } else if (frameIdx === 13) {
+          triggerDrumHit("DA");        // Apex laugh beat
+        } else if (frameIdx === 17) {
+          triggerDrumHit("DA");        // Second apex beat
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 7. ANIMATION LOOP & UI CONTROLS
+      // --------------------------------------------------------------------------
+      let currentFrame = 0;
+      let isPlaying = true;
+      let speedMultiplier = 1;
+      let lastTimestamp = 0;
+      let accumulator = 0;
+
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const frameCounter = document.getElementById("frameCounter");
+      const speedButtons = document.querySelectorAll(".speed-btn");
+      const btnRubber = document.getElementById("btnRubber");
+      const btnDrums = document.getElementById("btnDrums");
+      const btnGrid = document.getElementById("btnGrid");
+      const gridOverlay = document.getElementById("gridOverlay");
+      const heroCartoonTitle = document.getElementById("heroCartoonTitle");
+      const btnStartDrums = document.getElementById("btnStartDrums");
+      const btnToggleControls = document.getElementById("btnToggleControls");
+      const controlBar = document.getElementById("controlBar");
+      const stageFrame = document.getElementById("stageFrame");
+
+      function updateReadout() {
+        const num = String(currentFrame + 1).padStart(2, "0");
+        frameCounter.textContent = `F${num}/${TOTAL_FRAMES}`;
+      }
+
+      function setFrame(idx) {
+        currentFrame = ((idx % TOTAL_FRAMES) + TOTAL_FRAMES) % TOTAL_FRAMES;
+        renderFrame(currentFrame);
+        updateReadout();
+      }
+
+      function togglePlay(forceState) {
+        isPlaying = typeof forceState === "boolean" ? forceState : !isPlaying;
+        btnPlayPause.textContent = isPlaying ? "Pause" : "Play";
+        btnPlayPause.classList.toggle("active", isPlaying);
+      }
+
+      function syncDrumsUI() {
+        btnDrums.textContent = drumsEnabled ? "Drums: On" : "Drums: Off";
+        btnDrums.classList.toggle("active-purple", drumsEnabled);
+        if (btnStartDrums) {
+          btnStartDrums.textContent = drumsEnabled ? "Drums: Active" : "Start Drums";
+        }
+      }
+
+      // Playback controls
+      btnPlayPause.addEventListener("click", () => togglePlay());
+      btnPrev.addEventListener("click", () => {
+        togglePlay(false);
+        setFrame(currentFrame - 1);
+      });
+      btnNext.addEventListener("click", () => {
+        togglePlay(false);
+        setFrame(currentFrame + 1);
+      });
+
+      // Speed selector
+      speedButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          speedMultiplier = parseFloat(btn.dataset.speed);
+          speedButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      // Rubber elasticity toggle
+      btnRubber.addEventListener("click", () => {
+        superRubber = !superRubber;
+        btnRubber.textContent = superRubber ? "Rubber: Super" : "Rubber: Normal";
+        btnRubber.classList.toggle("active-purple", superRubber);
+        btnRubber.classList.toggle("active", !superRubber);
+        bakeAllFrames();
+        renderFrame(currentFrame);
+      });
+
+      // Drums toggle
+      btnDrums.addEventListener("click", () => {
+        drumsEnabled = !drumsEnabled;
+        syncDrumsUI();
+        if (drumsEnabled) triggerDrumHit("DOOM");
+      });
+
+      // Top Start-Page CTA & Controls Drawer Toggles
+      if (btnStartDrums) {
+        btnStartDrums.addEventListener("click", () => {
+          drumsEnabled = !drumsEnabled;
+          syncDrumsUI();
+          if (!isPlaying) togglePlay(true);
+          if (drumsEnabled) triggerDrumHit("DOOM");
+          pulseCartoonTitle();
+        });
+      }
+
+      if (btnToggleControls && controlBar) {
+        btnToggleControls.addEventListener("click", () => {
+          const hidden = controlBar.classList.toggle("hidden-bar");
+          btnToggleControls.textContent = hidden ? "Show Controls" : "Controls";
+        });
+      }
+
+      // Clicking the big cartoon headline or Luffy triggers a rubbery bounce + beat
+      function handleHeroTap() {
+        if (!isPlaying) togglePlay(true);
+        setFrame(0);
+        pulseCartoonTitle();
+        if (drumsEnabled) triggerDrumHit("DOOM");
+      }
+
+      if (heroCartoonTitle) {
+        heroCartoonTitle.addEventListener("click", handleHeroTap);
+      }
+      if (stageFrame) {
+        stageFrame.addEventListener("click", handleHeroTap);
+      }
+
+      // Pixel Grid toggle
+      btnGrid.addEventListener("click", () => {
+        const on = gridOverlay.classList.toggle("visible");
+        btnGrid.classList.toggle("active", on);
+      });
+
+      // Keyboard shortcuts (Space, Left/Right arrows)
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === "ArrowLeft") {
+          e.preventDefault();
+          togglePlay(false);
+          setFrame(currentFrame - 1);
+        } else if (e.code === "ArrowRight") {
+          e.preventDefault();
+          togglePlay(false);
+          setFrame(currentFrame + 1);
+        }
+      });
+
+      // Main RAF loop
+      function loop(now) {
+        if (isPlaying) {
+          const dt = Math.min(now - lastTimestamp, 100);
+          lastTimestamp = now;
+          const frameDuration = 1000 / (BASE_FPS * speedMultiplier);
+          accumulator += dt;
+
+          if (accumulator >= frameDuration) {
+            accumulator %= frameDuration;
+            currentFrame = (currentFrame + 1) % TOTAL_FRAMES;
+            renderFrame(currentFrame);
+            updateReadout();
+            playFrameDrum(currentFrame);
+          }
+        } else {
+          lastTimestamp = now;
+        }
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize on window load
+      window.onload = function () {
+        bakeAllFrames();
+        setFrame(0);
+        lastTimestamp = performance.now();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
